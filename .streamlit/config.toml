@@ -1,8 +1,12 @@
 [theme]
-primaryColor = "#1F6FB2"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F6FA"
-textColor = "#1B2733"
+base = "light"
+primaryColor = "#1f77b4"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f2f6"
+textColor = "#262730"
 
 [server]
 maxUploadSize = 200
+
+[browser]
+gatherUsageStats = false
