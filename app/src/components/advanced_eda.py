@@ -77,7 +77,7 @@ class AdvancedEDA:
             rcorr = r - ((r-1)**2)/(n-1)
             kcorr = k - ((k-1)**2)/(n-1)
             return np.sqrt(phi2corr / min((kcorr-1), (rcorr-1)))
-        except:
+        except Exception:
             return 0.0
     
     def calculate_correlation_matrix(self, df):
