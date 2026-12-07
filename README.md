@@ -13,7 +13,7 @@ End-to-end machine learning pipeline for the [DrivenData "Pump It Up"](https://w
 
 ## Interactive App
 
-**Live demo:** [tanzania-pump-predictor.streamlit.app](https://tanzania-pump-predictor.streamlit.app)
+**Live demo:** [pumppredictor-tanzania.streamlit.app](https://pumppredictor-tanzania.streamlit.app)
 
 The multipage Streamlit app in `app/` walks through the whole workflow:
 
