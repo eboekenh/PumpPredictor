@@ -20,7 +20,7 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 
 train_values = pd.read_csv(os.path.join(DATA_DIR, 'training_set_values.csv'))
 train_labels = pd.read_csv(os.path.join(DATA_DIR, 'training_set_labels.csv'))
-test_values = pd.read_csv(os.path.join(DATA_DIR, 'training_set_values.csv'))
+test_values = pd.read_csv(os.path.join(DATA_DIR, 'test_set_values.csv'))
 
 # %%
 # Merge training data
@@ -58,7 +58,7 @@ def analyze_data_structure(df, name='Dataset'):
     print(f"Number of columns: {df.shape[1]}")
     print(f"Total cell count: {df.shape[0] * df.shape[1]:,}")
     
-    # Veri tipleri
+    # Data types
     print(f"\n{'='*60}")
     print("Data Type Distribution:")
     print(f"{'='*60}")
@@ -103,7 +103,7 @@ def plot_target_distribution(df, target_col='status_group'):
     Parameters:
     -----------
     df : DataFrame
-        Veri seti
+        Dataset
     target_col : str
         Target variable column name
     """
@@ -114,7 +114,7 @@ def plot_target_distribution(df, target_col='status_group'):
     axes[0].bar(target_counts.index, target_counts.values, 
                 color=['#2ecc71', '#f39c12', '#e74c3c'])
     axes[0].set_title('Pump Status Distribution (Count)', fontsize=14, fontweight='bold')
-    axes[0].set_xlabel('Durum', fontsize=12)
+    axes[0].set_xlabel('Status', fontsize=12)
     axes[0].set_ylabel('Pump Count', fontsize=12)
     axes[0].tick_params(axis='x', rotation=45)
     
@@ -143,7 +143,7 @@ def plot_target_distribution(df, target_col='status_group'):
     })
     print(summary_df.to_string(index=False))
     
-    # Imbalance ratio (imbalance ratio)
+    # Imbalance ratio
     max_class = target_counts.max()
     min_class = target_counts.min()
     imbalance_ratio = max_class / min_class
@@ -168,7 +168,7 @@ def analyze_categorical_features(df, target_col='status_group', top_n=5):
     Parameters:
     -----------
     df : DataFrame
-        Veri seti
+        Dataset
     target_col : str
         Target variable
     top_n : int
@@ -177,7 +177,7 @@ def analyze_categorical_features(df, target_col='status_group', top_n=5):
     # Find categorical columns
     categorical_cols = df.select_dtypes(include=['object']).columns.tolist()
     
-    # Target variablei exclude
+    # Exclude the target variable
     if target_col in categorical_cols:
         categorical_cols.remove(target_col)
     
@@ -186,7 +186,7 @@ def analyze_categorical_features(df, target_col='status_group', top_n=5):
         categorical_cols.remove('id')
     
     print(f"\n{'='*60}")
-    print(f"Toplam {len(categorical_cols)} categorical variables found")
+    print(f"Found {len(categorical_cols)} categorical variables")
     print(f"{'='*60}\n")
     
     for col in categorical_cols[:10]:  # Inspect first 10 categorical variables
@@ -198,15 +198,15 @@ def analyze_categorical_features(df, target_col='status_group', top_n=5):
         n_unique = df[col].nunique()
         print(f"Unique value count: {n_unique}")
         
-        # Top valueler
+        # Most frequent values
         top_values = df[col].value_counts().head(top_n)
-        print(f"\nTop {top_n} value:")
+        print(f"\nTop {top_n} values:")
         for val, count in top_values.items():
             pct = 100 * count / len(df)
             print(f"  • {val}: {count:,} ({pct:.2f}%)")
         
-        # Target variablele cross table
-        if n_unique <= 10:  # Sadece az kategorili variableler for
+        # Cross table with the target variable
+        if n_unique <= 10:  # Only for variables with few categories
             print(f"\n{col} - {target_col} Relationship:")
             ct = pd.crosstab(df[col], df[target_col], normalize='index') * 100
             print(ct.round(2))
@@ -219,12 +219,12 @@ analyze_categorical_features(train_df)
 
 def analyze_numerical_features(df, target_col='status_group'):
     """
-    Countsal variableleri analysis eder
+    Analyzes numerical variables
     
     Parameters:
     -----------
     df : DataFrame
-        Veri seti
+        Dataset
     target_col : str
         Target variable
     """
@@ -236,7 +236,7 @@ def analyze_numerical_features(df, target_col='status_group'):
         numerical_cols.remove('id')
     
     print(f"\n{'='*60}")
-    print(f"Toplam {len(numerical_cols)} numerical variables found")
+    print(f"Found {len(numerical_cols)} numerical variables")
     print(f"{'='*60}\n")
     
     # Basic statistics
@@ -312,8 +312,8 @@ def plot_geographical_distribution(df):
             s=10
         )
     
-    ax.set_xlabel('Longitude (Longitude)', fontsize=12)
-    ax.set_ylabel('Latitude (Latitude)', fontsize=12)
+    ax.set_xlabel('Longitude', fontsize=12)
+    ax.set_ylabel('Latitude', fontsize=12)
     ax.set_title('Tanzania Water Pumps - Geographical Distribution', 
                  fontsize=14, fontweight='bold')
     ax.legend()
@@ -323,7 +323,7 @@ def plot_geographical_distribution(df):
     plt.savefig('geographical_distribution.png', dpi=300, bbox_inches='tight')
     plt.show()
     
-    # Regionsel statistics
+    # Regional statistics
     print("\nRegional Distribution (Region):")
     region_stats = pd.crosstab(
         df['region'], 
@@ -336,13 +336,13 @@ def plot_geographical_distribution(df):
 plot_geographical_distribution(train_df)
 
 # %%
-## 4. Data Preprocessing (Data Preprocessing)
+## 4. Data Preprocessing
 
 ### 4.1 Missing Value Handling
 
 def handle_missing_values(df):
     """
-    Missing valuesi processr
+    Handles missing values
     
     Parameters:
     -----------
@@ -356,51 +356,51 @@ def handle_missing_values(df):
     """
     df_clean = df.copy()
     
-    # 1. Countsal variablelerde eksik valueleri medyan with doldur
+    # 1. Fill missing values in numerical variables with the median
     numerical_cols = df_clean.select_dtypes(include=['int64', 'float64']).columns
     
     for col in numerical_cols:
         if df_clean[col].isnull().sum() > 0:
             median_val = df_clean[col].median()
             df_clean[col].fillna(median_val, inplace=True)
-            print(f"✓ {col}: Missing values {median_val} with filled")
+            print(f"✓ {col}: filled missing values with {median_val}")
     
-    # 2. Kategorik variablelerde eksik valueleri mod (en common value) with doldur
+    # 2. Fill missing values in categorical variables with the mode (most common value)
     categorical_cols = df_clean.select_dtypes(include=['object']).columns
     
     for col in categorical_cols:
         if df_clean[col].isnull().sum() > 0:
             mode_val = df_clean[col].mode()[0]
             df_clean[col].fillna(mode_val, inplace=True)
-            print(f"✓ {col}: Missing values '{mode_val}' with filled")
+            print(f"✓ {col}: filled missing values with '{mode_val}'")
     
     # 3. Special cases
     # In some numerical columns, 0 may represent missing values
     # For example: population, construction_year, gps_height
     
-    # construction_year = 0 ise (bilinmiyor), medyan with doldur
+    # construction_year = 0 means unknown: fill with the median
     if 'construction_year' in df_clean.columns:
         mask = df_clean['construction_year'] == 0
         if mask.sum() > 0:
             valid_years = df_clean[df_clean['construction_year'] > 0]['construction_year']
             median_year = valid_years.median()
             df_clean.loc[mask, 'construction_year'] = median_year
-            print(f"✓ construction_year: 0 values replaced {median_year} with replaced")
+            print(f"✓ construction_year: replaced 0 values with {median_year}")
     
-    # gps_height = 0 ise (deniz seviyesinde veya bilinmiyor)
-    # Bu durumda average with doldurmak daha mantıklı
+    # gps_height = 0 means sea level or unknown
+    # In this case, filling with the mean is more sensible
     if 'gps_height' in df_clean.columns:
         mask = df_clean['gps_height'] == 0
         if mask.sum() > 0:
             mean_height = df_clean[df_clean['gps_height'] != 0]['gps_height'].mean()
             df_clean.loc[mask, 'gps_height'] = mean_height
-            print(f"✓ gps_height: 0 valueleri {mean_height:.2f} with replaced")
+            print(f"✓ gps_height: replaced 0 values with {mean_height:.2f}")
     
-    # longitude/latitude = 0 ise (konum bilinmiyor), bölge averagesı with doldur
+    # If longitude/latitude = 0 (location unknown), fill with the regional mean
     if 'latitude' in df_clean.columns and 'longitude' in df_clean.columns:
         mask = (df_clean['latitude'] == 0) | (df_clean['longitude'] == 0)
         if mask.sum() > 0:
-            # Region bazında average koordinatlar
+            # Mean coordinates per region
             if 'region' in df_clean.columns:
                 for region in df_clean['region'].unique():
                     region_mask = (df_clean['region'] == region) & mask
@@ -415,12 +415,12 @@ def handle_missing_values(df):
                             df_clean.loc[region_mask, 'latitude'] = mean_lat
                             df_clean.loc[region_mask, 'longitude'] = mean_lon
             
-            print(f"✓ latitude/longitude: 0 valueleri bölge averageları with replaced")
+            print(f"✓ latitude/longitude: replaced 0 values with regional means")
     
     print(f"\n{'='*60}")
-    print("Missing Value Handling Tamamlandı!")
+    print("Missing Value Handling Completed!")
     print(f"{'='*60}")
-    print(f"Kalan eksik value sayısı: {df_clean.isnull().sum().sum()}")
+    print(f"Remaining missing values: {df_clean.isnull().sum().sum()}")
     
     return df_clean
 
@@ -434,16 +434,16 @@ from sklearn.preprocessing import LabelEncoder
 
 def encode_categorical_features(train_df, test_df, target_col='status_group'):
     """
-    Kategorik variableleri sayısal valuelere dönüştürür
+    Converts categorical variables into numerical values
     
     Parameters:
     -----------
     train_df : DataFrame
-        Training veri seti
+        Training dataset
     test_df : DataFrame
-        Test veri seti
+        Test dataset
     target_col : str
-        Target variable (encoding'e dahil edilmeyecek)
+        Target variable (excluded from encoding)
     
     Returns:
     --------
@@ -456,51 +456,51 @@ def encode_categorical_features(train_df, test_df, target_col='status_group'):
     # Find categorical columns
     categorical_cols = train_df.select_dtypes(include=['object']).columns.tolist()
     
-    # Target variablei ve id'yi exclude
+    # Exclude the target variable and id
     if target_col in categorical_cols:
         categorical_cols.remove(target_col)
     if 'id' in categorical_cols:
         categorical_cols.remove('id')
     
-    # Her kategorik variable for LabelEncoder
+    # LabelEncoder for each categorical variable
     label_encoders = {}
     
     for col in categorical_cols:
         print(f"Encoding: {col}...")
         
-        # LabelEncoder create
+        # Create the LabelEncoder
         le = LabelEncoder()
         
-        # Train ve test'i merge (tüm categories learningk for)
+        # Combine train and test (to learn all categories)
         combined = pd.concat([
             train_df[col].astype(str), 
             test_df[col].astype(str)
         ])
         
-        # Fit et
+        # Fit
         le.fit(combined)
         
-        # Transform et
-        train_encoded[col] = le.transformrm(train_df[col].astype(str))
-        test_encoded[col] = le.transformrm(test_df[col].astype(str))
+        # Transform
+        train_encoded[col] = le.transform(train_df[col].astype(str))
+        test_encoded[col] = le.transform(test_df[col].astype(str))
         
-        # Encoder'ı sakla (gelecekte new giveni encode etmek for)
+        # Store the encoder (to encode new data later)
         label_encoders[col] = le
         
-        print(f"  ✓ {col}: {len(le.classes_)} benzersiz kategori encode edildi")
+        print(f"  ✓ {col}: {len(le.classes_)} unique categories encoded")
     
-    # Target variablei de encode et (sadece train for)
+    # Also encode the target variable (train only)
     if target_col in train_encoded.columns:
         target_le = LabelEncoder()
-        train_encoded[target_col] = target_le.fit_transformrm(train_df[target_col])
+        train_encoded[target_col] = target_le.fit_transform(train_df[target_col])
         label_encoders[target_col] = target_le
         
-        print(f"\n✓ Target variable ({target_col}) encode edildi:")
+        print(f"\n✓ Target variable ({target_col}) encoded:")
         for idx, label in enumerate(target_le.classes_):
             print(f"  {label} → {idx}")
     
     print(f"\n{'='*60}")
-    print("Kategorik Encoding Tamamlandı!")
+    print("Categorical Encoding Completed!")
     print(f"{'='*60}")
     
     return train_encoded, test_encoded, label_encoders
@@ -511,22 +511,22 @@ train_encoded, test_encoded, encoders = encode_categorical_features(
     test_clean
 )
 
-### 4.3 Feature Scaling (Feature Scaling)
+### 4.3 Feature Scaling
 
 from sklearn.preprocessing import StandardScaler
 
 def scale_features(train_df, test_df, target_col='status_group'):
     """
-    Countsal featureleri standartlaştırır (0 average, 1 standart sapma)
+    Standardizes numerical features (mean 0, standard deviation 1)
     
     Parameters:
     -----------
     train_df : DataFrame
-        Training veri seti
+        Training dataset
     test_df : DataFrame
-        Test veri seti
+        Test dataset
     target_col : str
-        Target variable (ölçaddndirmeye dahil edilmeyecek)
+        Target variable (excluded from scaling)
     
     Returns:
     --------
@@ -539,27 +539,27 @@ def scale_features(train_df, test_df, target_col='status_group'):
     # Find numerical columns
     numerical_cols = train_df.select_dtypes(include=['int64', 'float64']).columns.tolist()
     
-    # id ve target variablei exclude
+    # Exclude id and the target variable
     if 'id' in numerical_cols:
         numerical_cols.remove('id')
     if target_col in numerical_cols:
         numerical_cols.remove(target_col)
     
-    # StandardScaler create
+    # Create the StandardScaler
     scaler = StandardScaler()
     
-    # Train setine fit et
+    # Fit on the training set
     scaler.fit(train_df[numerical_cols])
     
-    # Hem train hem test'i transformrm et
-    train_scaled[numerical_cols] = scaler.transformrm(train_df[numerical_cols])
-    test_scaled[numerical_cols] = scaler.transformrm(test_df[numerical_cols])
+    # Transform both train and test
+    train_scaled[numerical_cols] = scaler.transform(train_df[numerical_cols])
+    test_scaled[numerical_cols] = scaler.transform(test_df[numerical_cols])
     
     print(f"{'='*60}")
-    print(f"Ölçaddndirme Tamamlandı!")
+    print(f"Scaling Completed!")
     print(f"{'='*60}")
-    print(f"Scaled variable sayısı: {len(numerical_cols)}")
-    print(f"\Scaled variableler:")
+    print(f"Number of scaled variables: {len(numerical_cols)}")
+    print(f"\nScaled variables:")
     for col in numerical_cols:
         original_mean = train_df[col].mean()
         scaled_mean = train_scaled[col].mean()
@@ -571,68 +571,68 @@ def scale_features(train_df, test_df, target_col='status_group'):
 train_scaled, test_scaled, scaler = scale_features(train_encoded, test_encoded)
 
 
-## 5. Feature Engineering (Feature Engineering)
+## 5. Feature Engineering
 
 ### 5.1 Date-Based Features
 
 def create_date_features(df):
     """
-    Tarih columnsından new featureler türetir
+    Derives new features from date columns
     
     Parameters:
     -----------
     df : DataFrame
-        Veri seti
+        Dataset
     
     Returns:
     --------
     DataFrame
-        New featureler addnmiş veri seti
+        Dataset with the new features added
     """
     df_new = df.copy()
     
-    # Mevcut yıl (veri seti 2013'te toplanmış)
+    # Reference year (the dataset was collected in 2013)
     current_year = 2013
     
     if 'construction_year' in df_new.columns:
-        # Pompanın yaşı
+        # Pump age
         df_new['pump_age'] = current_year - df_new['construction_year']
         
-        # Negatif yaşları 0 yap (henüz inşa edilmemiş)
+        # Set negative ages to 0 (not built yet)
         df_new.loc[df_new['pump_age'] < 0, 'pump_age'] = 0
         
-        print(f"✓ 'pump_age' özelliği created")
-        print(f"  Average pump age: {df_new['pump_age'].mean():.2f} yıl")
+        print(f"✓ 'pump_age' feature created")
+        print(f"  Average pump age: {df_new['pump_age'].mean():.2f} years")
         
         # Pump age category
         df_new['pump_age_category'] = pd.cut(
             df_new['pump_age'],
             bins=[0, 5, 10, 20, 100],
-            labels=['New (0-5)', 'Genç (5-10)', 'Orta (10-20)', 'Eski (20+)']
+            labels=['New (0-5)', 'Young (5-10)', 'Mid (10-20)', 'Old (20+)']
         )
-        print(f"✓ 'pump_age_category' özelliği created")
+        print(f"✓ 'pump_age_category' feature created")
     
-    # date_recorded varsa (pompanın kaydedilme tarihi)
+    # If date_recorded exists (date the pump was recorded)
     if 'date_recorded' in df_new.columns:
         df_new['date_recorded'] = pd.to_datetime(df_new['date_recorded'])
         
         # Ay
         df_new['recorded_month'] = df_new['date_recorded'].dt.month
-        print(f"✓ 'recorded_month' özelliği created")
+        print(f"✓ 'recorded_month' feature created")
         
-        # Mevsim
+        # Season
         df_new['recorded_season'] = df_new['recorded_month'].apply(
-            lambda x: 'Kış' if x in [12, 1, 2] else
-                     'Firstbahar' if x in [3, 4, 5] else
-                     'Yaz' if x in [6, 7, 8] else 'Sonbahar'
+            lambda x: 'Winter' if x in [12, 1, 2] else
+                     'Spring' if x in [3, 4, 5] else
+                     'Summer' if x in [6, 7, 8] else 'Autumn'
         )
-        print(f"✓ 'recorded_season' özelliği created")
+        print(f"✓ 'recorded_season' feature created")
         
         # Day of year
         df_new['recorded_day_of_year'] = df_new['date_recorded'].dt.dayofyear
     
     print(f"\n{'='*60}")
-    print("Date-Based Features Oluşturuldu!")
+    print("Date-Based Features Created!")
     print(f"{'='*60}")
     
     return df_new
@@ -645,33 +645,33 @@ test_with_dates = create_date_features(test_scaled)
 
 def create_geographical_features(df):
     """
-    Coğrafi koordinatlardan new featureler türetir
+    Derives new features from geographic coordinates
     
     Parameters:
     -----------
     df : DataFrame
-        Veri seti (latitude, longitude içermeli)
+        Dataset (must contain latitude and longitude)
     
     Returns:
     --------
     DataFrame
-        New coğrafi featureler addnmiş veri seti
+        Dataset with the new geographic features added
     """
     df_new = df.copy()
     
     if 'latitude' in df_new.columns and 'longitude' in df_new.columns:
-        # Tanzanya'nın merkezi (yaklaşık)
+        # Center of Tanzania (approximate)
         tanzania_center_lat = -6.369028
         tanzania_center_lon = 34.888822
         
-        # Merkezden uzaklık (Haversine formülü with)
+        # Distance from the center (Haversine formula)
         from math import radians, sin, cos, sqrt, atan2
         
         def haversine_distance(lat1, lon1, lat2, lon2):
             """
-            İki GPS koordinatı betweenki mesafeyi calculater (km)
+            Calculates the distance between two GPS coordinates (km)
             """
-            R = 6371  # Dünya yarıçapı (km)
+            R = 6371  # Earth radius (km)
             
             lat1, lon1, lat2, lon2 = map(radians, [lat1, lon1, lat2, lon2])
             dlat = lat2 - lat1
@@ -683,7 +683,7 @@ def create_geographical_features(df):
             
             return distance
         
-        # Her pompa for merkeze uzaklığı calculate
+        # Distance to the center for each pump
         df_new['distance_from_center'] = df_new.apply(
             lambda row: haversine_distance(
                 row['latitude'], row['longitude'],
@@ -692,20 +692,20 @@ def create_geographical_features(df):
             axis=1
         )
         
-        print(f"✓ 'distance_from_center' özelliği created")
-        print(f"  Average uzaklık: {df_new['distance_from_center'].mean():.2f} km")
+        print(f"✓ 'distance_from_center' feature created")
+        print(f"  Average distance: {df_new['distance_from_center'].mean():.2f} km")
         
-        # Yükselti kategorisi (gps_height varsa)
+        # Elevation category (if gps_height exists)
         if 'gps_height' in df_new.columns:
             df_new['elevation_category'] = pd.cut(
                 df_new['gps_height'],
                 bins=[-100, 500, 1000, 1500, 3000],
-                labels=['Düşük', 'Orta', 'Yüksek', 'Çok Yüksek']
+                labels=['Low', 'Mid', 'High', 'Very High']
             )
-            print(f"✓ 'elevation_category' özelliği created")
+            print(f"✓ 'elevation_category' feature created")
     
     print(f"\n{'='*60}")
-    print("Geographical Features Oluşturuldu!")
+    print("Geographical Features Created!")
     print(f"{'='*60}")
     
     return df_new
@@ -724,9 +724,9 @@ def create_aggregated_features(train_df, test_df, group_cols):
     Parameters:
     -----------
     train_df : DataFrame
-        Training veri seti
+        Training dataset
     test_df : DataFrame
-        Test veri seti
+        Test dataset
     group_cols : list
         Columns for grouping
     
@@ -738,30 +738,30 @@ def create_aggregated_features(train_df, test_df, group_cols):
     train_new = train_df.copy()
     test_new = test_df.copy()
     
-    # Her grup for pompa sayısı ve average yaş
+    # Pump count and average age per group
     for col in group_cols:
         if col in train_new.columns:
             print(f"\n{'─'*60}")
-            print(f"Gruplama: {col}")
+            print(f"Grouping by: {col}")
             print(f"{'─'*60}")
             
-            # Pump count (bu kategoride kaç pompa var?)
+            # Pump count (how many pumps are in this category?)
             group_counts = train_new[col].value_counts().to_dict()
             train_new[f'{col}_pump_count'] = train_new[col].map(group_counts)
             test_new[f'{col}_pump_count'] = test_new[col].map(group_counts)
             print(f"✓ '{col}_pump_count' created")
             
-            # Average pump age (bu kategoride pompalar average kaç yaşında?)
+            # Average pump age (how old are the pumps in this category on average?)
             if 'pump_age' in train_new.columns:
                 age_mean = train_new.groupby(col)['pump_age'].mean().to_dict()
                 train_new[f'{col}_avg_age'] = train_new[col].map(age_mean)
                 test_new[f'{col}_avg_age'] = test_new[col].map(age_mean)
                 print(f"✓ '{col}_avg_age' created")
             
-            # Failure rate (bu kategoride ne kadar pompa bozuk?)
+            # Failure rate (how many pumps in this category are broken?)
             if 'status_group' in train_new.columns:
                 # functional = 0, functional needs repair = 1, non functional = 2
-                # Failure rate = non functional sayısı / total
+                # Failure rate = non functional count / total
                 failure_rate = train_new.groupby(col)['status_group'].apply(
                     lambda x: (x == 2).sum() / len(x)
                 ).to_dict()
@@ -769,7 +769,7 @@ def create_aggregated_features(train_df, test_df, group_cols):
                 train_new[f'{col}_failure_rate'] = train_new[col].map(failure_rate)
                 test_new[f'{col}_failure_rate'] = test_new[col].map(failure_rate)
                 print(f"✓ '{col}_failure_rate' created")
-                print(f"  Average arıza oranı: {train_new[f'{col}_failure_rate'].mean():.2%}")
+                print(f"  Average failure rate: {train_new[f'{col}_failure_rate'].mean():.2%}")
     
     print(f"\n{'='*60}")
     print("Aggregation-Based Features Created!")
@@ -799,16 +799,16 @@ from sklearn.model_selection import train_test_split
 
 def prepare_modeling_data(df, target_col='status_group', test_size=0.2, random_state=42):
     """
-    Vergood X (features) ve y (target) olarak ayırır ve train-validation split yapar
+    Splits the data into X (features) and y (target) and creates a train-validation split
     
     Parameters:
     -----------
     df : DataFrame
         Feature-engineered dataset
     target_col : str
-        Target variable columnu
+        Target variable column
     test_size : float
-        Validation set oranı
+        Validation set share
     random_state : int
         Reproducibility for seed
     
@@ -817,27 +817,27 @@ def prepare_modeling_data(df, target_col='status_group', test_size=0.2, random_s
     tuple
         (X_train, X_val, y_train, y_val, feature_names)
     """
-    # Kategorik yaş like object tipli new columnsı encode et
+    # Encode new object-typed columns such as the age category
     df_model = df.copy()
     
-    # Object ve category tipli columnsı encode et (beforeeden yapılmamışsa)
+    # Encode object and category columns (if not encoded before)
     from sklearn.preprocessing import LabelEncoder
     
     for col in df_model.select_dtypes(include=['object', 'category']).columns:
         if col != target_col and col != 'id':
             le = LabelEncoder()
-            df_model[col] = le.fit_transformrm(df_model[col].astype(str))
+            df_model[col] = le.fit_transform(df_model[col].astype(str))
     
-    # ID ve date_recorded'ı exclude
+    # Exclude ID and date_recorded
     drop_cols = ['id']
     if 'date_recorded' in df_model.columns:
         drop_cols.append('date_recorded')
     
-    # X ve y'yi ayır
+    # Separate X and y
     X = df_model.drop(columns=drop_cols + [target_col])
     y = df_model[target_col]
     
-    # Feature isimlerini sakla
+    # Store the feature names
     feature_names = X.columns.tolist()
     
     # Train-Validation split
@@ -845,18 +845,18 @@ def prepare_modeling_data(df, target_col='status_group', test_size=0.2, random_s
         X, y, 
         test_size=test_size, 
         random_state=random_state,
-        stratify=y  # Sınıf dengesini koru
+        stratify=y  # Keep the class balance
     )
     
     print(f"{'='*60}")
     print("Dataset Prepared!")
     print(f"{'='*60}")
-    print(f"Total feature sayısı: {len(feature_names)}")
+    print(f"Total number of features: {len(feature_names)}")
     print(f"Training set size: {X_train.shape}")
-    print(f"Validation seti boyutu: {X_val.shape}")
-    print(f"\nSınıf distributionı (Train):")
+    print(f"Validation set size: {X_val.shape}")
+    print(f"\nClass distribution (Train):")
     print(y_train.value_counts())
-    print(f"\nSınıf distributionı (Validation):")
+    print(f"\nClass distribution (Validation):")
     print(y_val.value_counts())
     
     return X_train, X_val, y_train, y_val, feature_names
@@ -873,14 +873,14 @@ import time
 
 def train_random_forest(X_train, y_train, X_val, y_val):
     """
-    Random Forest modeli eğitir ve valuelendirir
+    Trains and evaluates a Random Forest model
     
     Parameters:
     -----------
     X_train, y_train : array-like
         Training data
     X_val, y_val : array-like
-        Validation verisi
+        Validation data
     
     Returns:
     --------
@@ -888,38 +888,38 @@ def train_random_forest(X_train, y_train, X_val, y_val):
         Trained model
     """
     print(f"{'='*60}")
-    print("Random Forest Modeli Eğitiliyor...")
+    print("Training Random Forest Model...")
     print(f"{'='*60}\n")
     
-    # Model parametersi
+    # Model parameters
     rf_params = {
-        'n_estimators': 100,        # Tree sayısı
-        'max_depth': 20,             # Maksimum derinlik
-        'min_samples_split': 10,     # Split for minimum örnek
-        'min_samples_leaf': 4,       # Leafta minimum örnek
+        'n_estimators': 100,        # Number of trees
+        'max_depth': 20,             # Maximum depth
+        'min_samples_split': 10,     # Minimum samples to split
+        'min_samples_leaf': 4,       # Minimum samples per leaf
         'random_state': 42,
-        'n_jobs': -1,                # Tüm CPU core'ları kullan
-        'class_weight': 'balanced'   # Dengesiz classları dengele
+        'n_jobs': -1,                # Use all CPU cores
+        'class_weight': 'balanced'   # Balance the imbalanced classes
     }
     
-    # Modeli create
+    # Create the model
     rf_model = RandomForestClassifier(**rf_params)
     
-    # Training süresi ölç
+    # Measure training time
     start_time = time.time()
     
-    # Modeli eğit
+    # Train the model
     rf_model.fit(X_train, y_train)
     
     training_time = time.time() - start_time
     
-    print(f"✓ Model eğitildi! Süre: {training_time:.2f} saniye\n")
+    print(f"✓ Model trained! Time: {training_time:.2f} seconds\n")
     
-    # Predictionler
+    # Predictions
     y_train_pred = rf_model.predict(X_train)
     y_val_pred = rf_model.predict(X_val)
     
-    # Performans metrikleri
+    # Performance metrics
     train_accuracy = accuracy_score(y_train, y_train_pred)
     val_accuracy = accuracy_score(y_val, y_val_pred)
     
@@ -928,16 +928,16 @@ def train_random_forest(X_train, y_train, X_val, y_val):
     print(f"{'─'*60}")
     print(f"Training Accuracy: {train_accuracy:.4f} ({train_accuracy*100:.2f}%)")
     print(f"Validation Accuracy: {val_accuracy:.4f} ({val_accuracy*100:.2f}%)")
-    # Overfitting kontrolü
+    # Overfitting check
     overfit_diff = train_accuracy - val_accuracy
     if overfit_diff > 0.05:
-        print(f"\n⚠️  Overfitting tespit edildi! Fark: {overfit_diff:.4f}")
+        print(f"\n⚠️  Overfitting detected! Gap: {overfit_diff:.4f}")
     else:
-        print(f"\n✓ Overfitting yok. Fark: {overfit_diff:.4f}")
+        print(f"\n✓ No overfitting. Gap: {overfit_diff:.4f}")
     
     # Detailed classification report
     print(f"\n{'─'*60}")
-    print("Classification Reportu (Validation Set):")
+    print("Classification Report (Validation Set):")
     print(f"{'─'*60}")
     print(classification_report(y_val, y_val_pred, 
                                 target_names=['Functional', 'Needs Repair', 'Non Functional']))
@@ -978,28 +978,28 @@ rf_model = train_random_forest(X_train, y_train, X_val, y_val)
 
 def analyze_feature_importance(model, feature_names, top_n=20):
     """
-    Model'in feature önem skorlarını analysis eder ve visualizeir
+    Analyzes and visualizes the model's feature importance scores
     
     Parameters:
     -----------
     model : sklearn model
-        Trained model (feature_importances_ attribute'u olmalı)
+        Trained model (must have a feature_importances_ attribute)
     feature_names : list
         Feature names
     top_n : int
-        to show en important feature sayısı
+        Number of top features to show
     """
     # Feature importance scores
     importances = model.feature_importances_
     
-    # DataFrame create
+    # Create the DataFrame
     feature_importance_df = pd.DataFrame({
         'feature': feature_names,
         'importance': importances
     }).sort_values('importance', ascending=False)
     
     print(f"{'='*60}")
-    print(f"Top {top_n} Feature:")
+    print(f"Top {top_n} Features:")
     print(f"{'='*60}\n")
     
     for idx, row in feature_importance_df.head(top_n).iterrows():
@@ -1013,9 +1013,9 @@ def analyze_feature_importance(model, feature_names, top_n=20):
     plt.barh(range(len(top_features)), top_features['importance'].values, 
              color='steelblue')
     plt.yticks(range(len(top_features)), top_features['feature'].values)
-    plt.xlabel('Önem Skoru', fontsize=12)
-    plt.title(f'Top {top_n} Feature', fontsize=14, fontweight='bold')
-    plt.gca().invert_yaxis()  # En important üstte
+    plt.xlabel('Importance Score', fontsize=12)
+    plt.title(f'Top {top_n} Features', fontsize=14, fontweight='bold')
+    plt.gca().invert_yaxis()  # Most important on top
     plt.tight_layout()
     plt.savefig('feature_importance.png', dpi=300, bbox_inches='tight')
     plt.show()
@@ -1034,7 +1034,7 @@ import lightgbm as lgb
 
 def train_xgboost(X_train, y_train, X_val, y_val):
     """
-    XGBoost modeli eğitir
+    Trains an XGBoost model
     
     Returns:
     --------
@@ -1042,10 +1042,10 @@ def train_xgboost(X_train, y_train, X_val, y_val):
         Trained model
     """
     print(f"{'='*60}")
-    print("XGBoost Modeli Eğitiliyor...")
+    print("Training XGBoost Model...")
     print(f"{'='*60}\n")
     
-    # Sınıf ağırlıklarını calculate
+    # Calculate class weights
     from sklearn.utils.class_weight import compute_class_weight
     
     class_weights = compute_class_weight(
@@ -1054,13 +1054,13 @@ def train_xgboost(X_train, y_train, X_val, y_val):
         y=y_train
     )
     
-    # XGBoost parametersi
+    # XGBoost parameters
     xgb_params = {
         'n_estimators': 200,
         'max_depth': 8,
         'learning_rate': 0.1,
-        'subsample': 0.8,           # Her tree for rastgele %80 veri kullan
-        'colsample_bytree': 0.8,    # Her tree for rastgele %80 feature kullan
+        'subsample': 0.8,           # Use a random 80% of the data per tree
+        'colsample_bytree': 0.8,    # Use a random 80% of the features per tree
         'objective': 'multi:softmax',
         'num_class': 3,
         'random_state': 42,
@@ -1068,10 +1068,10 @@ def train_xgboost(X_train, y_train, X_val, y_val):
         'eval_metric': 'mlogloss'
     }
     
-    # Modeli create
+    # Create the model
     xgb_model = xgb.XGBClassifier(**xgb_params)
     
-    # Training sırasında validation setini izle
+    # Monitor the validation set during training
     eval_set = [(X_train, y_train), (X_val, y_val)]
     
     start_time = time.time()
@@ -1079,14 +1079,14 @@ def train_xgboost(X_train, y_train, X_val, y_val):
     xgb_model.fit(
         X_train, y_train,
         eval_set=eval_set,
-        verbose=50  # Her 50 iterasyonda bir log bas
+        verbose=50  # Log every 50 iterations
     )
     
     training_time = time.time() - start_time
     
-    print(f"\n✓ Model eğitildi! Süre: {training_time:.2f} saniye\n")
+    print(f"\n✓ Model trained! Time: {training_time:.2f} seconds\n")
     
-    # Performans valuelendirme
+    # Performance evaluation
     y_val_pred = xgb_model.predict(X_val)
     val_accuracy = accuracy_score(y_val, y_val_pred)
     
@@ -1097,7 +1097,7 @@ def train_xgboost(X_train, y_train, X_val, y_val):
 # %%
 def train_lightgbm(X_train, y_train, X_val, y_val):
     """
-    LightGBM modeli eğitir
+    Trains a LightGBM model
     
     Returns:
     --------
@@ -1105,10 +1105,10 @@ def train_lightgbm(X_train, y_train, X_val, y_val):
         Trained model
     """
     print(f"{'='*60}")
-    print("LightGBM Modeli Eğitiliyor...")
+    print("Training LightGBM Model...")
     print(f"{'='*60}\n")
     
-    # LightGBM parametersi
+    # LightGBM parameters
     lgb_params = {
         'n_estimators': 200,
         'max_depth': 8,
@@ -1123,7 +1123,7 @@ def train_lightgbm(X_train, y_train, X_val, y_val):
         'class_weight': 'balanced'
     }
     
-    # Modeli create
+    # Create the model
     lgb_model = lgb.LGBMClassifier(**lgb_params)
     
     start_time = time.time()
@@ -1132,14 +1132,14 @@ def train_lightgbm(X_train, y_train, X_val, y_val):
         X_train, y_train,
         eval_set=[(X_val, y_val)],
         eval_metric='multi_logloss',
-        callbacks=[lgb.log_evaluation(50)]  # Her 50 iterasyonda log
+        callbacks=[lgb.log_evaluation(50)]  # Log every 50 iterations
     )
     
     training_time = time.time() - start_time
     
-    print(f"\n✓ Model eğitildi! Süre: {training_time:.2f} saniye\n")
+    print(f"\n✓ Model trained! Time: {training_time:.2f} seconds\n")
     
-    # Performans valuelendirme
+    # Performance evaluation
     y_val_pred = lgb_model.predict(X_val)
     val_accuracy = accuracy_score(y_val, y_val_pred)
     
@@ -1159,19 +1159,19 @@ lgb_model = train_lightgbm(X_train, y_train, X_val, y_val)
 
 def compare_models(models_dict, X_val, y_val):
     """
-    Birden fazla modeli karşılaştırır
+    Compares multiple models
     
     Parameters:
     -----------
     models_dict : dict
-        Model isimleri ve model objeleri
+        Model names and model objects
     X_val, y_val : array-like
-        Validation verisi
+        Validation data
     
     Returns:
     --------
     DataFrame
-        Model performrmans comparisonsı
+        Model performance comparison
     """
     from sklearn.metrics import f1_score, precision_score, recall_score
     
@@ -1182,10 +1182,10 @@ def compare_models(models_dict, X_val, y_val):
     print(f"{'='*60}\n")
     
     for name, model in models_dict.items():
-        # Predictionler
+        # Predictions
         y_pred = model.predict(X_val)
         
-        # Metricler
+        # Metrics
         accuracy = accuracy_score(y_val, y_pred)
         f1 = f1_score(y_val, y_pred, average='weighted')
         precision = precision_score(y_val, y_pred, average='weighted', zero_division=0)
@@ -1205,7 +1205,7 @@ def compare_models(models_dict, X_val, y_val):
         print(f"  Precision: {precision:.4f}")
         print(f"  Recall   : {recall:.4f}\n")
     
-    # DataFrame'e dönüştür
+    # Convert to DataFrame
     results_df = pd.DataFrame(results).sort_values('Accuracy', ascending=False)
     
     # Visualization
@@ -1222,7 +1222,7 @@ def compare_models(models_dict, X_val, y_val):
                label=metric, color=colors[i])
     
     ax.set_xlabel('Model', fontsize=12)
-    ax.set_ylabel('Skor', fontsize=12)
+    ax.set_ylabel('Score', fontsize=12)
     ax.set_title('Model Performance Comparison', fontsize=14, fontweight='bold')
     ax.set_xticks(x + width * 1.5)
     ax.set_xticklabels(results_df['Model'])
@@ -1233,7 +1233,7 @@ def compare_models(models_dict, X_val, y_val):
     plt.savefig('model_comparison.png', dpi=300, bbox_inches='tight')
     plt.show()
     
-    # Best modeli seç
+    # Select the best model
     best_model_name = results_df.iloc[0]['Model']
     best_accuracy = results_df.iloc[0]['Accuracy']
     
@@ -1257,32 +1257,32 @@ comparison_results, best_model = compare_models(models, X_val, y_val)
 
 ## 7. Model Optimization (Hyperparameter Tuning)
 
-### 7.1 Grid Search with Parametre Optimizationu
+### 7.1 Hyperparameter Optimization with Grid Search
 
 from sklearn.model_selection import GridSearchCV
 
 def optimize_model_gridsearch(X_train, y_train, model_type='xgboost'):
     """
-    Grid Search with hiperparametre optimizationu yapar
+    Runs hyperparameter optimization with Grid Search
     
     Parameters:
     -----------
     X_train, y_train : array-like
         Training data
     model_type : str
-        'xgboost', 'lightgbm', veya 'random_forest'
+        'xgboost', 'lightgbm' or 'random_forest'
     
     Returns:
     --------
     model
-        Optimize edilmiş en good model
+        Best optimized model
     """
     print(f"{'='*60}")
-    print(f"{model_type.upper()} - Grid Search Başlatılıyor...")
+    print(f"{model_type.upper()} - Starting Grid Search...")
     print(f"{'='*60}\n")
     
     if model_type == 'xgboost':
-        # XGBoost for parametre grid'i
+        # Parameter grid for XGBoost
         model = xgb.XGBClassifier(
             objective='multi:softmax',
             num_class=3,
@@ -1299,7 +1299,7 @@ def optimize_model_gridsearch(X_train, y_train, model_type='xgboost'):
         }
     
     elif model_type == 'lightgbm':
-        # LightGBM for parametre grid'i
+        # Parameter grid for LightGBM
         model = lgb.LGBMClassifier(
             objective='multiclass',
             num_class=3,
@@ -1338,13 +1338,13 @@ def optimize_model_gridsearch(X_train, y_train, model_type='xgboost'):
         n_jobs=-1
     )
     
-    print("Grid Search çalışıyor... (Bu biraz zaman alabilir)\n")
+    print("Grid Search running... (this can take a while)\n")
     
     start_time = time.time()
     grid_search.fit(X_train, y_train)
     search_time = time.time() - start_time
     
-    print(f"\n✓ Grid Search tamamlandı! Süre: {search_time/60:.2f} dakika\n")
+    print(f"\n✓ Grid Search completed! Time: {search_time/60:.2f} minutes\n")
     
     # Best parameters
     print(f"{'─'*60}")
@@ -1357,34 +1357,34 @@ def optimize_model_gridsearch(X_train, y_train, model_type='xgboost'):
     
     return grid_search.best_estimator_
 
-# Örnek: XGBoost for optimization (opsiyonel - uzun sürer)
+# Example: optimization for XGBoost (optional, takes long)
 # optimized_xgb = optimize_model_gridsearch(X_train, y_train, 'xgboost')
 
 
-## 8. Test Seti Predictionleri ve Submission
+## 8. Test Set Predictions and Submission
 
-### 8.1 Test Setinde Prediction Yapma
+### 8.1 Predicting on the Test Set
 
 def prepare_test_data(test_df, feature_names):
     """
-    Test datani modele uygun formata getirir
+    Brings the test data into the format the model expects
     
     Parameters:
     -----------
     test_df : DataFrame
-        Test veri seti (feature mühendisliği yapılmış)
+        Test dataset (after feature engineering)
     feature_names : list
-        Modelin eğitildiği feature isimleri
+        Feature names the model was trained on
     
     Returns:
     --------
     tuple
         (test_ids, X_test)
     """
-    # ID'leri sakla
+    # Keep the IDs
     test_ids = test_df['id'].copy()
     
-    # Kategorik columnsı encode et
+    # Encode categorical columns
     test_prepared = test_df.copy()
     
     from sklearn.preprocessing import LabelEncoder
@@ -1392,17 +1392,17 @@ def prepare_test_data(test_df, feature_names):
     for col in test_prepared.select_dtypes(include=['object']).columns:
         if col != 'id':
             le = LabelEncoder()
-            test_prepared[col] = le.fit_transformrm(test_prepared[col].astype(str))
+            test_prepared[col] = le.fit_transform(test_prepared[col].astype(str))
     
-    # ID ve date_recorded'ı exclude
+    # Exclude ID and date_recorded
     drop_cols = ['id']
     if 'date_recorded' in test_prepared.columns:
         drop_cols.append('date_recorded')
     
     X_test = test_prepared.drop(columns=drop_cols)
     
-    # Sadece trainingde kullanılan featureleri al
-    # (New featureler varsa exclude, eksik olanları add)
+    # Keep only the features used in training
+    # (drop extra features, add missing ones)
     missing_features = set(feature_names) - set(X_test.columns)
     extra_features = set(X_test.columns) - set(feature_names)
     
@@ -1412,63 +1412,63 @@ def prepare_test_data(test_df, feature_names):
             X_test[feat] = 0
     
     if extra_features:
-        print(f"⚠️  Fazla featureler excludeılıyor: {extra_features}")
+        print(f"⚠️  Dropping extra features: {extra_features}")
         X_test = X_test.drop(columns=list(extra_features))
     
-    # Column sırasını training setiyle same yap
+    # Use the same column order as the training set
     X_test = X_test[feature_names]
     
     print(f"\n{'='*60}")
-    print("Test Verisi Hazır!")
+    print("Test Data Ready!")
     print(f"{'='*60}")
-    print(f"Test set boyutu: {X_test.shape}")
-    print(f"Feature sayısı: {X_test.shape[1]}")
+    print(f"Test set size: {X_test.shape}")
+    print(f"Number of features: {X_test.shape[1]}")
     
     return test_ids, X_test
 
-# Test datani hazırla
+# Prepare the test data
 test_ids, X_test = prepare_test_data(test_final, features)
 
 
 # %%
 
-### 8.2 Prediction ve Submission Dosyası Oluşturma
+### 8.2 Predictions and Submission File
 
 def create_submission(model, test_ids, X_test, encoders, filename='submission.csv'):
     """
-    Test set predictionlerini yapar ve submission dosyası createur
+    Predicts the test set and creates the submission file
     
     Parameters:
     -----------
     model : sklearn model
         Trained model
     test_ids : Series
-        Test set ID'leri
+        Test set IDs
     X_test : DataFrame
         Test features
     encoders : dict
-        Label encoders (target'ı decode etmek for)
+        Label encoders (to decode the target)
     filename : str
-        Çıktı dosya adı
+        Output file name
     
     Returns:
     --------
     DataFrame
-        Submission dosyası
+        Submission file
     """
     print(f"{'='*60}")
-    print("Test Seti Predictionleri Yapılıyor...")
+    print("Predicting Test Set...")
     print(f"{'='*60}\n")
     
-    # Predictionler
+    # Predictions
     predictions = model.predict(X_test)
     
-    # Encode edilmiş valueleri orijinal class isimlerine çevir
+    # Convert encoded values back to the original class names
     if 'status_group' in encoders:
         target_encoder = encoders['status_group']
-        predictions_decoded = target_encoder.inverse_transformrm(predictions)
+        predictions_decoded = target_encoder.inverse_transform(predictions)
     else:
-        # Manuel decode (eğer encoder yoksa)
+        # Manual decoding (if there is no encoder)
         class_mapping = {0: 'functional', 1: 'functional needs repair', 2: 'non functional'}
         predictions_decoded = [class_mapping[p] for p in predictions]
     
@@ -1478,25 +1478,25 @@ def create_submission(model, test_ids, X_test, encoders, filename='submission.cs
         'status_group': predictions_decoded
     })
     
-    # CSV'ye kaydet
+    # Save as CSV
     submission_df.to_csv(filename, index=False)
     
-    print(f"✓ Submission dosyası created: {filename}")
-    print(f"  Total prediction sayısı: {len(submission_df):,}")
+    print(f"✓ Submission file created: {filename}")
+    print(f"  Total number of predictions: {len(submission_df):,}")
     print(f"\nPrediction Distribution:")
     print(submission_df['status_group'].value_counts())
     print(f"\nPrediction Distribution (%):")
     print(submission_df['status_group'].value_counts(normalize=True) * 100)
     
-    # First 10 predictioni show
+    # Show the first 10 predictions
     print(f"\n{'─'*60}")
-    print("First 10 Prediction:")
+    print("First 10 Predictions:")
     print(f"{'─'*60}")
     print(submission_df.head(10))
     
     return submission_df
 
-# Submission create
+# Create the submission
 submission = create_submission(
     model=best_model,
     test_ids=test_ids,
@@ -1510,9 +1510,9 @@ submission = create_submission(
 # %%
 
 
-## 9. Model Kaydetme ve Dağıtım
+## 9. Saving and Deploying the Model
 
-### 9.1 Model ve Preprocessor'ları Kaydetme
+### 9.1 Saving the Model and Preprocessors
 
 import pickle
 import joblib
@@ -1520,7 +1520,7 @@ import joblib
 def save_model_and_artifacts(model, encoders, scaler, feature_names, 
                              model_name='best_model'):
     """
-    Modeli ve tüm preprocessing araçlarını kaydeder
+    Saves the model and all preprocessing tools
     
     Parameters:
     -----------
@@ -1533,11 +1533,11 @@ def save_model_and_artifacts(model, encoders, scaler, feature_names,
     feature_names : list
         Feature names
     model_name : str
-        Model dosya adı
+        Model file name
     """
     import os
     
-    # models klasörünü create
+    # Create the models folder
     os.makedirs('models', exist_ok=True)
     
     # Model
@@ -1548,17 +1548,17 @@ def save_model_and_artifacts(model, encoders, scaler, feature_names,
     # Encoders
     encoders_path = f'models/{model_name}_encoders.pkl'
     joblib.dump(encoders, encoders_path)
-    print(f"✓ Encoders kaydedildi: {encoders_path}")
+    print(f"✓ Encoders saved: {encoders_path}")
     
     # Scaler
     scaler_path = f'models/{model_name}_scaler.pkl'
     joblib.dump(scaler, scaler_path)
-    print(f"✓ Scaler kaydedildi: {scaler_path}")
+    print(f"✓ Scaler saved: {scaler_path}")
     
     # Feature names
     features_path = f'models/{model_name}_features.pkl'
     joblib.dump(feature_names, features_path)
-    print(f"✓ Feature names kaydedildi: {features_path}")
+    print(f"✓ Feature names saved: {features_path}")
     
     # Metadata (model information)
     metadata = {
@@ -1570,13 +1570,13 @@ def save_model_and_artifacts(model, encoders, scaler, feature_names,
     
     metadata_path = f'models/{model_name}_metadata.pkl'
     joblib.dump(metadata, metadata_path)
-    print(f"✓ Metadata kaydedildi: {metadata_path}")
+    print(f"✓ Metadata saved: {metadata_path}")
     
     print(f"\n{'='*60}")
-    print("Tüm Artifactler Kaydedildi!")
+    print("All Artifacts Saved!")
     print(f"{'='*60}")
 
-# Model ve artifactleri kaydet
+# Save the model and artifacts
 save_model_and_artifacts(
     model=best_model,
     encoders=encoders,
@@ -1588,115 +1588,115 @@ save_model_and_artifacts(
 
 # %% [markdown]
 # 
-# ### 9.2 Modeli Yükleme ve Prediction Yapma
+# ### 9.2 Loading the Model and Making Predictions
 # 
 # def load_model_and_predict(new_data_path, model_name='water_pump_model_v1'):
 #     """
-#     Kaydedilmiş modeli loadr ve new given üzerinde prediction yapar
+#     Loads the saved model and predicts on new data
 #     
 #     Parameters:
 #     -----------
 #     new_data_path : str
-#         New veri dosyası yolu
+#         Path to the new data file
 #     model_name : str
-#         Yüklenecek model adı
+#         Name of the model to load
 #     
 #     Returns:
 #     --------
 #     DataFrame
-#         Predictionler
+#         Predictions
 #     """
 #     print(f"{'='*60}")
-#     print(f"Model Yükleniyor: {model_name}")
+#     print(f"Loading Model: {model_name}")
 #     print(f"{'='*60}\n")
 #     
-#     # Artifactleri load
+#     # Load the artifacts
 #     model = joblib.load(f'models/{model_name}.pkl')
 #     encoders = joblib.load(f'models/{model_name}_encoders.pkl')
 #     scaler = joblib.load(f'models/{model_name}_scaler.pkl')
 #     feature_names = joblib.load(f'models/{model_name}_features.pkl')
 #     metadata = joblib.load(f'models/{model_name}_metadata.pkl')
 #     
-#     print(f"✓ Model loadndi: {metadata['model_type']}")
-#     print(f"  Training tarihi: {metadata['training_date']}")
-#     print(f"  Feature sayısı: {metadata['num_features']}\n")
+#     print(f"✓ Model loaded: {metadata['model_type']}")
+#     print(f"  Training date: {metadata['training_date']}")
+#     print(f"  Number of features: {metadata['num_features']}\n")
 #     
-#     # New vergood load
+#     # Load the new data
 #     new_data = pd.read_csv(new_data_path)
-#     print(f"✓ New veri loadndi: {new_data.shape}\n")
+#     print(f"✓ New data loaded: {new_data.shape}\n")
 #     
-#     # Preprocessing pipeline'ı apply
-#     # (Burada tüm preprocessing adımları tekrar applynmalı)
-#     # 1. Eksik value processme
+#     # Apply the preprocessing pipeline
+#     # (all preprocessing steps must be applied again here)
+#     # 1. Missing value handling
 #     # 2. Encoding
 #     # 3. Feature engineering
 #     # 4. Scaling
 #     
-#     print("Preprocessing applynıyor...")
+#     print("Applying preprocessing...")
 #     
-#     # ... (tüm preprocessing functionları burada çağrılır)
+#     # ... (all preprocessing functions are called here)
 #     
 #     # Prediction
 #     predictions = model.predict(new_data[feature_names])
 #     
 #     # Decode
 #     if 'status_group' in encoders:
-#         predictions_decoded = encoders['status_group'].inverse_transformrm(predictions)
+#         predictions_decoded = encoders['status_group'].inverse_transform(predictions)
 #     
-#     # Sonuç DataFrame
+#     # Result DataFrame
 #     result_df = pd.DataFrame({
 #         'id': new_data['id'],
 #         'predicted_status': predictions_decoded
 #     })
 #     
 #     print(f"\n{'='*60}")
-#     print("Predictionler Tamamlandı!")
+#     print("Predictions Completed!")
 #     print(f"{'='*60}")
 #     
 #     return result_df
 # 
-# # Örnek kullanım (new veri geldiğinde)
+# # Example usage (when new data arrives)
 # # new_predictions = load_model_and_predict('new_data.csv')
 # 
 # 
 
 # %%
 
-## 10. Proje Resultsı ve İş Değeri
+## 10. Project Results and Business Value
 
-### 10.1 Performans Özeti
+### 10.1 Performance Summary
 
 def generate_project_report(comparison_results, best_model, feature_importance):
     """
-    Proje resultlarını özetleyen bir report createur
+    Prints a report that summarizes the project results
     
     Parameters:
     -----------
     comparison_results : DataFrame
-        Model comparison resultları
+        Model comparison results
     best_model : sklearn model
         Best model
     feature_importance : DataFrame
         Feature importance scores
     """
     print(f"\n{'='*80}")
-    print(" " * 20 + "PROJE SONUÇ RAPORU")
+    print(" " * 20 + "PROJECT RESULTS REPORT")
     print(f"{'='*80}\n")
     
-    print("📊 MODEL PERFORMANSI")
+    print("📊 MODEL PERFORMANCE")
     print(f"{'─'*80}")
     print(comparison_results.to_string(index=False))
     
-    print(f"\n\n🏆 EN İYİ MODEL")
+    print(f"\n\n🏆 BEST MODEL")
     print(f"{'─'*80}")
     best_row = comparison_results.iloc[0]
-    print(f"Model Adı    : {best_row['Model']}")
+    print(f"Model Name   : {best_row['Model']}")
     print(f"Accuracy     : {best_row['Accuracy']:.4f} ({best_row['Accuracy']*100:.2f}%)")
     print(f"F1-Score     : {best_row['F1-Score']:.4f}")
     print(f"Precision    : {best_row['Precision']:.4f}")
     print(f"Recall       : {best_row['Recall']:.4f}")
     
-    print(f"\n\n🔑 EN ÖNEMLİ 10 ÖZELLİK")
+    print(f"\n\n🔑 TOP 10 FEATURES")
     print(f"{'─'*80}")
     top_10_features = feature_importance.head(10)
     for idx, row in top_10_features.iterrows():
@@ -1704,14 +1704,17 @@ def generate_project_report(comparison_results, best_model, feature_importance):
         bar = '█' * bar_length
         print(f"{row['feature']:30s} : {bar} {row['importance']:.4f}")
     
-    print(f"\n\n💡 İŞ DEĞERİ VE ÖNERİLER")
+    print(f"\n\n💡 BUSINESS VALUE AND RECOMMENDATIONS")
     print(f"{'─'*80}")
-    print("""
+    print(
+        "- Use the predicted status to prioritise field visits: pumps predicted as\n"
+        "  'non functional' or 'functional needs repair' are inspected first.\n"
+        "- The 'functional needs repair' class is rare (~7%) and hardest to detect;\n"
+        "  check its per-class recall before relying on it operationally.\n"
+        "- Use the feature ranking above to decide which attributes field teams\n"
+        "  should record most carefully."
+    )
+    print(f"\n{'='*80}")
 
-# %%
 
-
-# %%
-
-
-
+generate_project_report(comparison_results, best_model, feature_importance)

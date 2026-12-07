@@ -216,3 +216,8 @@ artifacts/*.csv
 # Streamlit app runtime files
 app/logs/
 app/temp_upload_*
+
+# Outputs of pump_analysis_full_pipeline.py
+/*.png
+/submission.csv
+/models/

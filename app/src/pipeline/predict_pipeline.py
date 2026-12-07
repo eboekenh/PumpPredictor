@@ -7,6 +7,31 @@ from src.exception import CustomException
 from src.logger import logging
 from src.utils import load_object
 
+
+# Neutral defaults for raw columns the preprocessor expects but the input form
+# does not ask for. Any other missing column is filled with NaN and handled by
+# the preprocessor's imputers.
+_MISSING_COLUMN_DEFAULTS = {
+    "id": 0,
+    "amount_tsh": 0.0,
+    "date_recorded": "2013-01-01",
+    "wpt_name": "unknown",
+    "public_meeting": "unknown",
+}
+
+
+def align_features(preprocessor, features: pd.DataFrame) -> pd.DataFrame:
+    """Return *features* with exactly the columns the fitted preprocessor expects."""
+    expected = getattr(preprocessor, "feature_names_in_", None)
+    if expected is None:
+        return features
+    aligned = features.copy()
+    for col in expected:
+        if col not in aligned.columns:
+            aligned[col] = _MISSING_COLUMN_DEFAULTS.get(col, np.nan)
+    return aligned[list(expected)]
+
+
 class PredictPipeline:
     """Pipeline for making predictions"""
     
@@ -32,7 +57,7 @@ class PredictPipeline:
             preprocessor = load_object(file_path=preprocessor_path)
             
             # Transform features
-            data_scaled = preprocessor.transform(features)
+            data_scaled = preprocessor.transform(align_features(preprocessor, features))
             
             # Make predictions
             predictions = model.predict(data_scaled)
@@ -68,7 +93,7 @@ class PredictPipeline:
             preprocessor = load_object(file_path=preprocessor_path)
             
             # Transform features
-            data_scaled = preprocessor.transform(features)
+            data_scaled = preprocessor.transform(align_features(preprocessor, features))
             
             # Get probabilities
             probabilities = model.predict_proba(data_scaled)

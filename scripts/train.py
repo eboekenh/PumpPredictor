@@ -23,6 +23,11 @@ def parse_args() -> argparse.Namespace:
         help="Path to training CSV. If omitted, a synthetic dataset is used.",
     )
     parser.add_argument(
+        "--labels-csv",
+        default=None,
+        help="Optional labels CSV (e.g. training_set_labels.csv), merged on the 'id' column.",
+    )
+    parser.add_argument(
         "--target",
         default=TARGET_COL,
         help=f"Name of the target column (default: {TARGET_COL}).",
@@ -47,6 +52,9 @@ def main() -> None:
     if args.train_csv:
         print(f"Loading training data from {args.train_csv} …")
         df = load_csv(args.train_csv)
+        if args.labels_csv:
+            print(f"Merging labels from {args.labels_csv} …")
+            df = df.merge(load_csv(args.labels_csv), on="id")
     else:
         print(f"No --train-csv provided. Generating {args.n_synthetic} synthetic samples …")
         df = generate_synthetic_pump_data(n_samples=args.n_synthetic)
