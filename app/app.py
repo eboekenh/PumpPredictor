@@ -1,8 +1,7 @@
 import os as _os
-_os.chdir(_os.path.dirname(_os.path.abspath(__file__)))  # run from the app folder so relative paths work
 import sys as _sys
-
-_sys.path.insert(0, _os.getcwd())
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # make the app's src package importable
+from src.app_paths import app_path as _app_path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -97,7 +96,7 @@ def main():
                     # Save uploaded files temporarily
                     temp_paths = []
                     for i, uploaded_file in enumerate(uploaded_files):
-                        temp_path = f"temp_upload_{i}_{uploaded_file.name}"
+                        temp_path = _app_path(f"temp_upload_{i}_{uploaded_file.name}")
                         with open(temp_path, "wb") as f:
                             f.write(uploaded_file.getbuffer())
                         temp_paths.append(temp_path)
@@ -175,8 +174,8 @@ def main():
         if uploaded_file is not None:
             try:
                 # Save uploaded file
-                os.makedirs("artifacts", exist_ok=True)
-                file_path = os.path.join("artifacts", "uploaded_data.csv")
+                os.makedirs(_app_path("artifacts"), exist_ok=True)
+                file_path = os.path.join(_app_path("artifacts"), "uploaded_data.csv")
                 
                 # Read and save the file
                 df = pd.read_csv(uploaded_file)
@@ -209,8 +208,8 @@ def main():
         if st.button("Load Real Tanzania Dataset", type="primary"):
             try:
                 # Check if the processed data exists
-                train_data_path = "artifacts/merged_train_data.csv"
-                test_data_path = "artifacts/test_data.csv"
+                train_data_path = _app_path("artifacts/merged_train_data.csv")
+                test_data_path = _app_path("artifacts/test_data.csv")
                 
                 if os.path.exists(train_data_path):
                     # Store in session state

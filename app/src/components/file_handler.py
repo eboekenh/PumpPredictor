@@ -1,3 +1,4 @@
+from src.app_paths import app_path as _app_path
 import pandas as pd
 import os
 import logging
@@ -239,7 +240,7 @@ class FileHandler:
             logging.error(f"Error generating data summary: {str(e)}")
             raise CustomException(e, sys)
     
-    def save_processed_data(self, output_dir: str = "artifacts") -> Dict[str, str]:
+    def save_processed_data(self, output_dir: str = _app_path("artifacts")) -> Dict[str, str]:
         """
         Save processed data to files
         

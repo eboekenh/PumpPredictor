@@ -1,3 +1,4 @@
+from src.app_paths import app_path as _app_path
 import sys
 import os
 import pandas as pd
@@ -24,8 +25,8 @@ class PredictPipeline:
         """
         try:
             # Load model and preprocessor
-            model_path = os.path.join("artifacts", "model.pkl")
-            preprocessor_path = os.path.join("artifacts", "preprocessor.pkl")
+            model_path = os.path.join(_app_path("artifacts"), "model.pkl")
+            preprocessor_path = os.path.join(_app_path("artifacts"), "preprocessor.pkl")
             
             model = load_object(file_path=model_path)
             preprocessor = load_object(file_path=preprocessor_path)
@@ -37,7 +38,7 @@ class PredictPipeline:
             predictions = model.predict(data_scaled)
             
             # Load label encoder to get original labels
-            label_encoder_path = os.path.join("artifacts", "label_encoder.pkl")
+            label_encoder_path = os.path.join(_app_path("artifacts"), "label_encoder.pkl")
             if os.path.exists(label_encoder_path):
                 label_encoder = load_object(file_path=label_encoder_path)
                 predictions = label_encoder.inverse_transform(predictions)
@@ -60,8 +61,8 @@ class PredictPipeline:
         """
         try:
             # Load model and preprocessor
-            model_path = os.path.join("artifacts", "model.pkl")
-            preprocessor_path = os.path.join("artifacts", "preprocessor.pkl")
+            model_path = os.path.join(_app_path("artifacts"), "model.pkl")
+            preprocessor_path = os.path.join(_app_path("artifacts"), "preprocessor.pkl")
             
             model = load_object(file_path=model_path)
             preprocessor = load_object(file_path=preprocessor_path)

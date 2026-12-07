@@ -1,3 +1,4 @@
+from src.app_paths import app_path as _app_path
 import sys
 import os
 import pandas as pd
@@ -15,7 +16,7 @@ from src.utils import save_object
 @dataclass
 class DataTransformationConfig:
     """Configuration for data transformation"""
-    preprocessor_obj_file_path: str = os.path.join("artifacts", "preprocessor.pkl")
+    preprocessor_obj_file_path: str = os.path.join(_app_path("artifacts"), "preprocessor.pkl")
 
 class DataTransformation:
     """Data transformation component for preprocessing"""
@@ -172,7 +173,7 @@ class DataTransformation:
                 target_feature_test_encoded = label_encoder.transform(target_feature_test_df)
                 
                 # Save label encoder
-                label_encoder_path = os.path.join("artifacts", "label_encoder.pkl")
+                label_encoder_path = os.path.join(_app_path("artifacts"), "label_encoder.pkl")
                 save_object(file_path=label_encoder_path, obj=label_encoder)
                 
                 # Combine features and target

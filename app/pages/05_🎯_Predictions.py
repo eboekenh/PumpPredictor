@@ -1,8 +1,7 @@
 import os as _os
-_os.chdir(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # run from the app folder so relative paths work
 import sys as _sys
-
-_sys.path.insert(0, _os.getcwd())
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # make the app's src package importable
+from src.app_paths import app_path as _app_path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -21,8 +20,8 @@ st.set_page_config(page_title="Predictions", page_icon="🎯", layout="wide")
 
 def check_model_availability():
     """Check if trained model and preprocessor are available"""
-    model_path = "artifacts/model.pkl"
-    preprocessor_path = "artifacts/preprocessor.pkl"
+    model_path = _app_path("artifacts/model.pkl")
+    preprocessor_path = _app_path("artifacts/preprocessor.pkl")
     
     model_available = os.path.exists(model_path)
     preprocessor_available = os.path.exists(preprocessor_path)
@@ -32,7 +31,7 @@ def check_model_availability():
 def load_sample_data_for_prediction():
     """Load sample data for prediction examples"""
     try:
-        sample_path = "sample_data/sample_water_pumps.csv"
+        sample_path = _app_path("sample_data/sample_water_pumps.csv")
         if os.path.exists(sample_path):
             df = pd.read_csv(sample_path)
             # Remove target column if present
@@ -356,7 +355,7 @@ def display_model_info():
     
     try:
         # Load model report
-        model_report_path = "artifacts/model_report.pkl"
+        model_report_path = _app_path("artifacts/model_report.pkl")
         if os.path.exists(model_report_path):
             model_report = load_object(model_report_path)
             

@@ -1,3 +1,4 @@
+from src.app_paths import app_path as _app_path
 import os
 import sys
 import pandas as pd
@@ -11,9 +12,9 @@ from typing import Tuple
 @dataclass
 class DataIngestionConfig:
     """Configuration for data ingestion"""
-    train_data_path: str = os.path.join("artifacts", "train.csv")
-    test_data_path: str = os.path.join("artifacts", "test.csv")
-    raw_data_path: str = os.path.join("artifacts", "raw_data.csv")
+    train_data_path: str = os.path.join(_app_path("artifacts"), "train.csv")
+    test_data_path: str = os.path.join(_app_path("artifacts"), "test.csv")
+    raw_data_path: str = os.path.join(_app_path("artifacts"), "raw_data.csv")
 
 class DataIngestion:
     """Data ingestion component for loading and splitting data"""
@@ -133,8 +134,8 @@ class DataIngestion:
                 )
             else:
                 # Load real processed data if available
-                train_data_path = "artifacts/merged_train_data.csv"
-                test_data_path = "artifacts/test_data.csv"
+                train_data_path = _app_path("artifacts/merged_train_data.csv")
+                test_data_path = _app_path("artifacts/test_data.csv")
                 
                 if os.path.exists(train_data_path) and os.path.exists(test_data_path):
                     train_df = pd.read_csv(train_data_path)
@@ -150,7 +151,7 @@ class DataIngestion:
                     )
                 else:
                     # Fallback to sample data
-                    sample_path = "sample_data/sample_water_pumps.csv"
+                    sample_path = _app_path("sample_data/sample_water_pumps.csv")
                     if os.path.exists(sample_path):
                         df = pd.read_csv(sample_path)
                         logging.info(f"Fallback to sample data from: {sample_path}")

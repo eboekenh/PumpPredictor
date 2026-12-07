@@ -1,3 +1,4 @@
+from src.app_paths import app_path as _app_path
 """
 Training Report Generator for Model Training Results
 """
@@ -231,7 +232,7 @@ class TrainingReportGenerator:
         try:
             if not filename:
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                filename = f"artifacts/training_report_{timestamp}.txt"
+                filename = _app_path(f"artifacts/training_report_{timestamp}.txt")
             
             # Ensure artifacts directory exists
             os.makedirs(os.path.dirname(filename), exist_ok=True)

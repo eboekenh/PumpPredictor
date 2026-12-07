@@ -1,9 +1,10 @@
+from src.app_paths import app_path as _app_path
 import logging
 import os
 from datetime import datetime
 
 # Create logs directory
-LOG_DIR = "logs"
+LOG_DIR = _app_path("logs")
 os.makedirs(LOG_DIR, exist_ok=True)
 
 # Create log file name with timestamp

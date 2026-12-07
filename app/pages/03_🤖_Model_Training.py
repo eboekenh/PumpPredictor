@@ -1,8 +1,7 @@
 import os as _os
-_os.chdir(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # run from the app folder so relative paths work
 import sys as _sys
-
-_sys.path.insert(0, _os.getcwd())
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # make the app's src package importable
+from src.app_paths import app_path as _app_path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -35,8 +34,8 @@ def load_data():
             df = pd.read_csv(st.session_state.data_path)
             return df
         # Try to load from processed files directly
-        elif os.path.exists("artifacts/merged_train_data.csv"):
-            df = pd.read_csv("artifacts/merged_train_data.csv")
+        elif os.path.exists(_app_path("artifacts/merged_train_data.csv")):
+            df = pd.read_csv(_app_path("artifacts/merged_train_data.csv"))
             return df
         else:
             return None
@@ -153,7 +152,7 @@ def run_model_training(data_path, selected_models, tuning_method, cv_folds, tuni
             st.success(f"✅ Model training completed! Best model score: {model_score:.4f}")
             
             # Load and display results
-            model_report_path = "artifacts/model_report.pkl"
+            model_report_path = _app_path("artifacts/model_report.pkl")
             if os.path.exists(model_report_path):
                 model_report = load_object(model_report_path)
                 
@@ -221,7 +220,7 @@ def display_learning_curves():
     st.subheader("📈 Learning Curves")
     
     # Check if models are trained
-    if not os.path.exists("artifacts/model.pkl"):
+    if not os.path.exists(_app_path("artifacts/model.pkl")):
         st.warning("No trained model found. Please train models first.")
         return
     
@@ -234,7 +233,7 @@ def display_learning_curves():
             y_train = train_arr[:, -1]
             
             # Load model
-            model = load_object("artifacts/model.pkl")
+            model = load_object(_app_path("artifacts/model.pkl"))
             
             # Generate learning curves
             train_sizes, train_scores, val_scores = learning_curve(
@@ -290,7 +289,7 @@ def display_feature_importance():
     
     try:
         # Load model
-        model_path = "artifacts/model.pkl"
+        model_path = _app_path("artifacts/model.pkl")
         if not os.path.exists(model_path):
             st.warning("No trained model found. Please train models first.")
             return
@@ -299,14 +298,14 @@ def display_feature_importance():
         
         if hasattr(model, 'feature_importances_'):
             # Load preprocessor to get feature names
-            preprocessor_path = "artifacts/preprocessor.pkl"
+            preprocessor_path = _app_path("artifacts/preprocessor.pkl")
             if os.path.exists(preprocessor_path):
                 preprocessor = load_object(preprocessor_path)
                 
                 # Get meaningful feature names from the original dataset
                 try:
                     # Load original column names from training data
-                    train_data_path = "artifacts/train.csv"
+                    train_data_path = _app_path("artifacts/train.csv")
                     if os.path.exists(train_data_path):
                         train_df = pd.read_csv(train_data_path, nrows=1)  # Just read header
                         # Remove target and id columns to get feature names
@@ -539,8 +538,8 @@ def main():
                     data_path = st.session_state.train_data_path
                 elif 'data_path' in st.session_state:
                     data_path = st.session_state.data_path
-                elif os.path.exists("artifacts/merged_train_data.csv"):
-                    data_path = "artifacts/merged_train_data.csv"
+                elif os.path.exists(_app_path("artifacts/merged_train_data.csv")):
+                    data_path = _app_path("artifacts/merged_train_data.csv")
                 
                 if data_path:
                     success = run_model_training(
@@ -589,10 +588,10 @@ def main():
         
         with col1:
             st.write("**Model Files**")
-            if os.path.exists("artifacts/model.pkl"):
+            if os.path.exists(_app_path("artifacts/model.pkl")):
                 st.success("✅ Trained model available")
                 
-                with open("artifacts/model.pkl", "rb") as f:
+                with open(_app_path("artifacts/model.pkl"), "rb") as f:
                     st.download_button(
                         label="📥 Download Model",
                         data=f,
@@ -602,10 +601,10 @@ def main():
             else:
                 st.warning("⚠️ No trained model found")
                 
-            if os.path.exists("artifacts/preprocessor.pkl"):
+            if os.path.exists(_app_path("artifacts/preprocessor.pkl")):
                 st.success("✅ Preprocessor available")
                 
-                with open("artifacts/preprocessor.pkl", "rb") as f:
+                with open(_app_path("artifacts/preprocessor.pkl"), "rb") as f:
                     st.download_button(
                         label="📥 Download Preprocessor",
                         data=f,
@@ -620,7 +619,7 @@ def main():
             
             # Look for training report files
             import glob
-            report_files = glob.glob("artifacts/training_report_*.txt")
+            report_files = glob.glob(_app_path("artifacts/training_report_*.txt"))
             
             if report_files:
                 # Get the most recent report
@@ -656,10 +655,10 @@ def main():
         
         with col3:
             st.write("**Model Summary**")
-            if os.path.exists("artifacts/model_report.pkl"):
+            if os.path.exists(_app_path("artifacts/model_report.pkl")):
                 try:
                     from src.utils import load_object
-                    model_report = load_object("artifacts/model_report.pkl")
+                    model_report = load_object(_app_path("artifacts/model_report.pkl"))
                     
                     st.metric("Best Model", model_report.get('model_name', 'Unknown'))
                     st.metric("Accuracy", f"{model_report.get('accuracy', 0):.3f}")

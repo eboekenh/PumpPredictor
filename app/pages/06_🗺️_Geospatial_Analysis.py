@@ -1,8 +1,7 @@
 import os as _os
-_os.chdir(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # run from the app folder so relative paths work
 import sys as _sys
-
-_sys.path.insert(0, _os.getcwd())
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # make the app's src package importable
+from src.app_paths import app_path as _app_path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -30,8 +29,8 @@ def load_data():
             df = pd.read_csv(st.session_state.data_path)
             return df
         # Try to load from processed files directly
-        elif os.path.exists("artifacts/merged_train_data.csv"):
-            df = pd.read_csv("artifacts/merged_train_data.csv")
+        elif os.path.exists(_app_path("artifacts/merged_train_data.csv")):
+            df = pd.read_csv(_app_path("artifacts/merged_train_data.csv"))
             return df
         else:
             return None

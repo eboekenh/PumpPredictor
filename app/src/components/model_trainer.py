@@ -1,3 +1,4 @@
+from src.app_paths import app_path as _app_path
 import os
 import sys
 import pandas as pd
@@ -23,9 +24,9 @@ from src.components.training_report import TrainingReportGenerator
 @dataclass
 class ModelTrainerConfig:
     """Configuration for model training"""
-    trained_model_file_path: str = os.path.join("artifacts", "model.pkl")
-    model_report_file_path: str = os.path.join("artifacts", "model_report.pkl")
-    training_report_file_path: str = os.path.join("artifacts", "training_report.txt")
+    trained_model_file_path: str = os.path.join(_app_path("artifacts"), "model.pkl")
+    model_report_file_path: str = os.path.join(_app_path("artifacts"), "model_report.pkl")
+    training_report_file_path: str = os.path.join(_app_path("artifacts"), "training_report.txt")
 
 class ModelTrainer:
     """Model training component"""

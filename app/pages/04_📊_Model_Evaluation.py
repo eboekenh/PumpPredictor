@@ -1,8 +1,7 @@
 import os as _os
-_os.chdir(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # run from the app folder so relative paths work
 import sys as _sys
-
-_sys.path.insert(0, _os.getcwd())
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # make the app's src package importable
+from src.app_paths import app_path as _app_path
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -29,9 +28,9 @@ def load_preprocessed_data():
             return st.session_state.preprocessed_train, st.session_state.preprocessed_test
         
         # If not in session state, load from files and preprocess
-        train_path = "artifacts/train.csv"
-        test_path = "artifacts/test.csv"
-        preprocessor_path = "artifacts/preprocessor.pkl"
+        train_path = _app_path("artifacts/train.csv")
+        test_path = _app_path("artifacts/test.csv")
+        preprocessor_path = _app_path("artifacts/preprocessor.pkl")
         
         if os.path.exists(train_path) and os.path.exists(test_path) and os.path.exists(preprocessor_path):
             # Load the data
@@ -59,7 +58,7 @@ def load_preprocessed_data():
             X_test_processed = preprocessor.transform(X_test)
             
             # Convert target to numeric if needed
-            label_encoder_path = "artifacts/label_encoder.pkl"
+            label_encoder_path = _app_path("artifacts/label_encoder.pkl")
             if os.path.exists(label_encoder_path):
                 with open(label_encoder_path, 'rb') as f:
                     label_encoder = pickle.load(f)
@@ -93,7 +92,7 @@ def display_model_performance():
     st.subheader("📈 Model Performance Metrics")
     
     # Check if model and data are available
-    model_path = "artifacts/model.pkl"
+    model_path = _app_path("artifacts/model.pkl")
     if not os.path.exists(model_path):
         st.warning("⚠️ No trained model found. Please train a model first.")
         return None, None, None
@@ -184,7 +183,7 @@ def display_confusion_matrix(y_true, y_pred):
         cm = confusion_matrix(y_true, y_pred)
         
         # Get class labels
-        label_encoder_path = "artifacts/label_encoder.pkl"
+        label_encoder_path = _app_path("artifacts/label_encoder.pkl")
         if os.path.exists(label_encoder_path):
             import pickle
             with open(label_encoder_path, 'rb') as f:
@@ -258,7 +257,7 @@ def display_classification_report(y_true, y_pred):
     
     try:
         # Get class labels
-        label_encoder_path = "artifacts/label_encoder.pkl"
+        label_encoder_path = _app_path("artifacts/label_encoder.pkl")
         if os.path.exists(label_encoder_path):
             label_encoder = load_object(label_encoder_path)
             target_names = label_encoder.classes_
@@ -301,7 +300,7 @@ def display_cross_validation_results():
     
     try:
         # Load model and data
-        model_path = "artifacts/model.pkl"
+        model_path = _app_path("artifacts/model.pkl")
         if not os.path.exists(model_path):
             st.warning("No trained model found.")
             return
@@ -360,7 +359,7 @@ def display_model_comparison():
     
     try:
         # Load model report
-        model_report_path = "artifacts/model_report.pkl"
+        model_report_path = _app_path("artifacts/model_report.pkl")
         if os.path.exists(model_report_path):
             model_report = load_object(model_report_path)
             
@@ -409,7 +408,7 @@ def display_model_diagnostics():
     
     try:
         # Load model and data
-        model_path = "artifacts/model.pkl"
+        model_path = _app_path("artifacts/model.pkl")
         if not os.path.exists(model_path):
             st.warning("No trained model found.")
             return
@@ -475,7 +474,7 @@ def main():
     st.markdown("---")
     
     # Check if model is available
-    model_path = "artifacts/model.pkl"
+    model_path = _app_path("artifacts/model.pkl")
     if not os.path.exists(model_path):
         st.warning("⚠️ No trained model found. Please train a model first.")
         
@@ -524,7 +523,7 @@ def main():
     if st.button("Generate Evaluation Report"):
         try:
             # Create evaluation report
-            model_report_path = "artifacts/model_report.pkl"
+            model_report_path = _app_path("artifacts/model_report.pkl")
             if os.path.exists(model_report_path):
                 model_report = load_object(model_report_path)
                 
