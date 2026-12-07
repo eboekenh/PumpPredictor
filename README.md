@@ -6,7 +6,24 @@ End-to-end machine learning pipeline for the [DrivenData "Pump It Up"](https://w
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-orange.svg)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Boosting-brightgreen.svg)
 ![XGBoost](https://img.shields.io/badge/XGBoost-Boosting-red.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-ff4b4b.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
+
+---
+
+## Interactive App
+
+A Streamlit app (`streamlit_app.py`) lets you explore the data, compare the three models and predict the status of a single water point:
+
+- **Explore data:** status distribution, map of the water points, status share per feature
+- **Compare models:** Random Forest, XGBoost and LightGBM on a stratified hold-out split (accuracy, macro F1, confusion matrix, feature importance)
+- **Predict a pump:** enter construction year, location, water quantity and more to get class probabilities
+
+The competition data is not redistributed here. The app starts with a synthetic demo dataset (random labels, so scores are near chance) and reproduces the real results once you upload the DrivenData training values and labels in the sidebar.
+
+```bash
+streamlit run streamlit_app.py
+```
 
 ---
 
@@ -69,6 +86,8 @@ Three classifiers compared with consistent evaluation:
 
 ```
 PumpPredictor/
+├── streamlit_app.py                 # Interactive Streamlit app
+├── .streamlit/config.toml           # App theme
 ├── pump_analysis_full_pipeline.py   # Full analysis: EDA → models → submission (standalone)
 ├── notebooks/
 │   └── 01_eda_analysis.ipynb        # Interactive EDA notebook
@@ -106,6 +125,7 @@ PumpPredictor/
 |----------|------|----------|
 | Standalone script | `pump_analysis_full_pipeline.py` | Full analysis walkthrough, learning |
 | Modular package | `src/pumpitup/` + `scripts/` | Production use, testing, extending |
+| Streamlit app | `streamlit_app.py` | Interactive exploration and predictions |
 
 ---
 
@@ -144,6 +164,7 @@ pytest tests/                    # Run smoke tests
 | LightGBM | Gradient boosting classifier |
 | Pandas / NumPy | Data manipulation |
 | Matplotlib / Seaborn | Visualization |
+| Streamlit | Interactive web app |
 | pytest | Testing |
 
 ---
