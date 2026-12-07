@@ -43,15 +43,15 @@ The rare *needs repair* class is the hardest part of the problem, so the results
 
 ### Analysis pipeline (`pump_analysis_full_pipeline.py`)
 
-Validation results on a stratified 80/20 split of the DrivenData training data (`random_state=42`), reproduced by running the script end to end:
+Validation results on a stratified 80/20 split of the DrivenData training data (`random_state=42`), reproduced by running the script end to end. The group statistics (pump counts, average age, failure rates) are computed on the training split only, so no validation labels leak into the features:
 
 | Model | Accuracy | Weighted F1 | Weighted precision | Key settings |
 |-------|----------|-------------|--------------------|--------------|
-| **XGBoost** | **81.1%** | **0.801** | 0.807 | `n_estimators=200`, `max_depth=8`, `learning_rate=0.1` |
-| Random Forest | 78.1% | 0.791 | 0.807 | `n_estimators=100`, `max_depth=20`, `class_weight='balanced'` |
-| LightGBM | 74.8% | 0.767 | 0.804 | `n_estimators=200`, `num_leaves=31`, `class_weight='balanced'` |
+| **XGBoost** | **79.9%** | **0.789** | 0.793 | `n_estimators=200`, `max_depth=8`, `learning_rate=0.1` |
+| Random Forest | 77.5% | 0.785 | 0.801 | `n_estimators=100`, `max_depth=20`, `class_weight='balanced'` |
+| LightGBM | 73.4% | 0.752 | 0.789 | `n_estimators=200`, `num_leaves=31`, `class_weight='balanced'` |
 
-The class-weighted Random Forest reaches a recall of 0.62 on *needs repair* (precision 0.36, macro F1 0.70). The class-weighted models trade overall accuracy for better recall on the rare class.
+The class-weighted Random Forest reaches a recall of 0.63 on *needs repair* (precision 0.36, macro F1 0.69). The class-weighted models trade overall accuracy for better recall on the rare class.
 
 ![Model comparison](docs/images/model_comparison.png)
 
@@ -156,7 +156,7 @@ PumpPredictor/
 
 ## Limitations
 
-- **Leakage in the failure-rate features.** In the analysis script the per-group failure rates are computed on the full training data before the validation split, so the validation rows contribute to these features. The scores above are therefore likely somewhat optimistic. Computing the aggregates on the training split only would fix this.
+- **Overfitting and tuning.** The Random Forest scores 86.4% on its training data and 77.5% on validation, and the models were not tuned beyond the settings above.
 - **Rare class.** *Functional needs repair* is only 7% of the data, and the models detect it much less reliably than the other two classes.
 - **Shared demo model.** Retraining on the hosted demo replaces the model for every visitor until the app restarts.
 - **Single prediction form.** Fields the form does not ask for are filled with neutral defaults, so single predictions are less precise than batch predictions on complete records.

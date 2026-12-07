@@ -780,12 +780,28 @@ def create_aggregated_features(train_df, test_df, group_cols):
 # Columns for grouping
 group_columns = ['region', 'basin', 'installer', 'scheme_management', 'extraction_type']
 
-# Create features
-train_final, test_final = create_aggregated_features(
-    train_with_geo, 
-    test_with_geo, 
-    group_columns
+# Hold out the validation rows *before* computing the group statistics, so the
+# failure rates are learned from training labels only (no target leakage).
+# The split uses the same settings as prepare_modeling_data() below, which
+# therefore reproduces exactly this partition.
+from sklearn.model_selection import train_test_split
+
+VALIDATION_SIZE = 0.2
+RANDOM_STATE = 42
+
+train_part, val_part = train_test_split(
+    train_with_geo,
+    test_size=VALIDATION_SIZE,
+    random_state=RANDOM_STATE,
+    stratify=train_with_geo['status_group']
 )
+
+# Group statistics from the training split, mapped onto validation and test rows
+train_part_agg, val_agg = create_aggregated_features(train_part, val_part, group_columns)
+_, test_final = create_aggregated_features(train_part, test_with_geo, group_columns)
+
+# Restore the original row order so the split below matches train_part/val_part
+train_final = pd.concat([train_part_agg, val_agg]).loc[train_with_geo.index]
 
 
 
@@ -862,7 +878,12 @@ def prepare_modeling_data(df, target_col='status_group', test_size=0.2, random_s
     return X_train, X_val, y_train, y_val, feature_names
 
 # Prepare data
-X_train, X_val, y_train, y_val, features = prepare_modeling_data(train_final)
+X_train, X_val, y_train, y_val, features = prepare_modeling_data(
+    train_final, test_size=VALIDATION_SIZE, random_state=RANDOM_STATE
+)
+
+# The validation rows must be the ones held out before the group statistics
+assert set(X_val.index) == set(val_part.index), "validation split does not match the aggregation split"
 
 
 ### 6.2 Baseline Model (Random Forest)
