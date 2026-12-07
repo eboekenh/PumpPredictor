@@ -13,16 +13,23 @@ End-to-end machine learning pipeline for the [DrivenData "Pump It Up"](https://w
 
 ## Interactive App
 
-A Streamlit app (`streamlit_app.py`) lets you explore the data, compare the three models and predict the status of a single water point:
+**Live demo:** [tanzania-pump-predictor.streamlit.app](https://tanzania-pump-predictor.streamlit.app)
 
-- **Explore data:** status distribution, map of the water points, status share per feature
-- **Compare models:** Random Forest, XGBoost and LightGBM on a stratified hold-out split (accuracy, macro F1, confusion matrix, feature importance)
-- **Predict a pump:** enter construction year, location, water quantity and more to get class probabilities
+The multipage Streamlit app in `app/` walks through the whole workflow:
 
-The competition data is not redistributed here. The app starts with a synthetic demo dataset (random labels, so scores are near chance) and reproduces the real results once you upload the DrivenData training values and labels in the sidebar.
+| Page | What it does |
+|------|--------------|
+| 🏠 Home | Dataset overview and upload of the DrivenData CSV files |
+| 🔍 EDA | Target distribution, data types, missing values, correlations |
+| ⚙️ Preprocessing | Data quality checks, imputation and outlier handling |
+| 🤖 Model Training | Train and tune Random Forest, XGBoost, LightGBM and more |
+| 📊 Model Evaluation | Metrics, confusion matrices and model comparison |
+| 🎯 Predictions | Single and batch predictions with the trained model |
+| 🗺️ Geospatial Analysis | Interactive maps, density heatmap and regional analysis |
 
 ```bash
-streamlit run streamlit_app.py
+pip install -r app/requirements.txt
+streamlit run app/app.py
 ```
 
 ---
@@ -86,7 +93,7 @@ Three classifiers compared with consistent evaluation:
 
 ```
 PumpPredictor/
-├── streamlit_app.py                 # Interactive Streamlit app
+├── app/                             # Multipage Streamlit app (pages, components, trained model)
 ├── .streamlit/config.toml           # App theme
 ├── pump_analysis_full_pipeline.py   # Full analysis: EDA → models → submission (standalone)
 ├── notebooks/
@@ -125,7 +132,7 @@ PumpPredictor/
 |----------|------|----------|
 | Standalone script | `pump_analysis_full_pipeline.py` | Full analysis walkthrough, learning |
 | Modular package | `src/pumpitup/` + `scripts/` | Production use, testing, extending |
-| Streamlit app | `streamlit_app.py` | Interactive exploration and predictions |
+| Streamlit app | `app/app.py` | Interactive exploration, training and predictions |
 
 ---
 

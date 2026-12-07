@@ -212,3 +212,7 @@ __marimo__/
 # Model artifacts
 artifacts/*.joblib
 artifacts/*.csv
+
+# Streamlit app runtime files
+app/logs/
+app/temp_upload_*
